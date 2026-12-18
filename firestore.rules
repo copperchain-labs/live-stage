@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Public searchable musician directory (@username, displayName, instrument)
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid);
+      allow delete: if false;
+
+      // Private personal songbook & preferences per Google account
+      match /songs/{songId} {
+        allow read, write: if isSelf(uid);
+      }
+      match /meta/{docId} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // Master shared worship catalog: everyone reads, only admins publish
+    match /catalog_songs/{songId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Community song proposals queue: any signed-in musician can propose, admin approves/declines
+    match /catalog_submissions/{subId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.fromUid == request.auth.uid);
+    }
+
+    // Friend requests (sender or recipient can read/update)
+    match /friend_requests/{reqId} {
+      allow read: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
+      allow update, delete: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+
+    // Direct song shares between friends (does not touch master catalog)
+    match /direct_shares/{shareId} {
+      allow read: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
+      allow update, delete: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+
+    // Worship Band Groups (shared songs, setlists & live band notes)
+    match /groups/{groupId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && (
+        request.auth.uid in resource.data.members ||
+        request.auth.uid in request.resource.data.members
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /songs/{songId} {
+        allow read, write: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.members;
+      }
+      match /notes/{noteId} {
+        allow read, write: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.members;
+      }
+    }
+
+    // Direct Group Invitations
+    match /group_invites/{invId} {
+      allow read: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
+      allow update, delete: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+
+    // 1-to-1 Direct Chats & Private Messages between friends
+    match /direct_chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create, update: if signedIn() && request.auth.uid in request.resource.data.members;
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read, write: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.members;
+      }
+    }
+  }
+}

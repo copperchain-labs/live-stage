@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.LiveStage" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#08090E</item>
+        <item name="android:statusBarColor">#08090E</item>
+        <item name="android:navigationBarColor">#08090E</item>
+    </style>
+</resources>

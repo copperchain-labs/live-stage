@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="osIconBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4B7BFF"/>
+      <stop offset="55%" stop-color="#355BFF"/>
+      <stop offset="100%" stop-color="#223FD4"/>
+    </linearGradient>
+    <linearGradient id="osIconShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#osIconBg)"/>
+  <rect x="2" y="2" width="124" height="62" rx="28" fill="url(#osIconShine)"/>
+  <!-- Clean unified Live Stage audio bars + seamless musical note -->
+  <rect x="23" y="48" width="11" height="32" rx="5.5" fill="#FFFFFF" opacity="0.82"/>
+  <rect x="43" y="30" width="11.5" height="68" rx="5.75" fill="#FFFFFF"/>
+  <rect x="63" y="40" width="11.5" height="48" rx="5.75" fill="#FFFFFF"/>
+  <rect x="93" y="31" width="11" height="52.5" rx="5.5" fill="#FFFFFF"/>
+  <circle cx="92.5" cy="83.5" r="11.5" fill="#FFFFFF"/>
+</svg>

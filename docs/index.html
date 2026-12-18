@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Stage — Cancionero en Vivo, Bandas, Pads y Control M-VAVE / GP-200 para Android</title>
+  <meta name="description" content="Descargá Live Stage para Android. Cancionero con más de 250 canciones con letra y acordes, transposición en vivo, chats y eventos de banda, pads ambientales orgánicos y control M-VAVE / Valeton GP-200." />
+  <meta name="theme-color" content="#050811" />
+  <meta property="og:title" content="Live Stage — App Oficial para Músicos y Bandas en Vivo (Android)" />
+  <meta property="og:description" content="250+ canciones con acordes, transposición en vivo, pads ambientales, chats de banda y control M-VAVE / GP-200." />
+  <meta property="og:image" content="https://copperchain-labs.github.io/live-stage/assets/screen-song-viewer.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-elev: #0a1020;
+      --surface: rgba(13, 20, 36, 0.78);
+      --surface-solid: #0d1424;
+      --surface-2: rgba(20, 30, 52, 0.86);
+      --border: rgba(148, 179, 255, 0.12);
+      --border-strong: rgba(148, 179, 255, 0.24);
+      --fg: #f4f7ff;
+      --muted: #98a8c7;
+      --muted-2: #647597;
+      --cobalt: #355bff;
+      --cobalt-hi: #5578ff;
+      --cobalt-soft: rgba(53, 91, 255, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --mint: #10b981;
+      --mint-soft: rgba(16, 185, 129, 0.14);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .stage-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 46% at 18% -6%, rgba(53, 91, 255, 0.22) 0%, transparent 62%),
+        radial-gradient(ellipse 52% 40% at 88% 8%, rgba(56, 189, 248, 0.14) 0%, transparent 58%),
+        radial-gradient(ellipse 46% 36% at 52% 48%, rgba(244, 63, 94, 0.07) 0%, transparent 64%),
+        var(--bg);
+    }
+
+    .stage-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 179, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 179, 255, 0.028) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 18%, #000 18%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 18%, #000 18%, transparent 82%);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .mono { font-family: "Space Mono", ui-monospace, monospace; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==================== NAVBAR ==================== */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 14px 20px 0;
+    }
+    .navbar {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 13, 25, 0.8);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--fg);
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(53, 91, 255, 0.42);
+    }
+    .brand-icon img { width: 100%; height: 100%; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.12; }
+    .brand-text strong { font-family: "Space Grotesk", sans-serif; font-size: 16px; font-weight: 700; }
+    .brand-text span { font-family: "Space Mono", monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      transition: color 0.18s var(--ease), background 0.18s var(--ease);
+    }
+    .nav-links a:hover { color: var(--fg); background: rgba(255, 255, 255, 0.06); }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-family: "Inter", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cobalt-hi), var(--cobalt));
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(53, 91, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(53, 91, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--fg);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(148, 179, 255, 0.38);
+      transform: translateY(-1px);
+    }
+    .btn-sm { padding: 9px 16px; font-size: 13px; }
+    .btn-lg { padding: 15px 28px; font-size: 15px; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ==================== HERO ==================== */
+    .hero { padding: 58px 0 46px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(85, 120, 255, 0.36);
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+      color: #c7d6ff;
+      margin-bottom: 22px;
+    }
+    .version-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 12px var(--mint);
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 5.2vw, 62px);
+      font-weight: 700;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 10%, #c6d6ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #60a5fa, #38bdf8 55%, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 30px;
+      line-height: 1.65;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .trust-item svg { width: 15px; height: 15px; color: var(--cyan); }
+
+    /* ==================== 3-PHONE STAGE SHOWCASE ==================== */
+    .phone-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+    }
+    .phone-glow {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(53, 91, 255, 0.36) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+    .phone-frame {
+      position: relative;
+      border-radius: 34px;
+      padding: 8px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 42%, rgba(53, 91, 255, 0.24));
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.45s var(--ease);
+    }
+    .phone-screen {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 27px;
+      background: #060a14;
+    }
+    .phone-main { width: 244px; z-index: 3; }
+    .phone-side {
+      position: absolute;
+      width: 196px;
+      opacity: 0.9;
+      z-index: 2;
+    }
+    .phone-left { left: 6px; top: 56px; transform: rotate(-8deg); }
+    .phone-right { right: 6px; top: 68px; transform: rotate(8deg); }
+    .phone-stage:hover .phone-left { transform: rotate(-10deg) translateX(-8px); }
+    .phone-stage:hover .phone-right { transform: rotate(10deg) translateX(8px); }
+    .phone-stage:hover .phone-main { transform: translateY(-6px); }
+
+    /* ==================== SECTIONS ==================== */
+    section { padding: 64px 0; }
+    .sec-head { max-width: 700px; margin-bottom: 34px; }
+    .sec-kicker {
+      display: inline-block;
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .sec-head h2 { font-size: clamp(28px, 3.6vw, 42px); margin-bottom: 12px; }
+    .sec-head p { color: var(--muted); font-size: 16px; }
+
+    /* ==================== INTERACTIVE GALLERY ==================== */
+    .showcase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+    }
+    .tab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .tab-pill {
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-family: "Inter", sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .tab-pill:hover { color: var(--fg); border-color: var(--border-strong); }
+    .tab-pill.active {
+      background: linear-gradient(135deg, var(--cobalt-hi), var(--cobalt));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(53, 91, 255, 0.35);
+    }
+
+    .showcase-body {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 36px;
+      align-items: center;
+    }
+    .showcase-phone { width: 264px; margin: 0 auto; }
+    .showcase-info h3 { font-size: 28px; margin-bottom: 12px; }
+    .showcase-info p { color: var(--muted); font-size: 15.5px; margin-bottom: 22px; max-width: 560px; }
+    .check-list { list-style: none; display: grid; gap: 12px; }
+    .check-list li { display: flex; align-items: flex-start; gap: 11px; color: #dbe6ff; font-size: 14.5px; }
+    .check-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(85, 120, 255, 0.4);
+      color: var(--cyan);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ==================== FEATURE BENTO ==================== */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+    .feat-card:hover { transform: translateY(-4px); border-color: var(--border-strong); }
+    .feat-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(85, 120, 255, 0.3);
+      color: #82a3ff;
+    }
+    .feat-ico.cyan { background: var(--cyan-soft); border-color: rgba(56, 189, 248, 0.3); color: var(--cyan); }
+    .feat-ico.rose { background: var(--rose-soft); border-color: rgba(244, 63, 94, 0.3); color: #fb7185; }
+    .feat-ico.mint { background: var(--mint-soft); border-color: rgba(16, 185, 129, 0.3); color: #34d399; }
+    .feat-card h3 { font-size: 19px; margin-bottom: 8px; }
+    .feat-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ==================== CLEAN DOWNLOAD CARD ==================== */
+    .dl-card {
+      background: linear-gradient(145deg, rgba(16, 26, 52, 0.9), rgba(9, 14, 28, 0.94));
+      border: 1px solid rgba(85, 120, 255, 0.32);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .dl-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .dl-specs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .spec-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 8, 17, 0.55);
+      border: 1px solid var(--border);
+    }
+    .spec-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted-2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: "Space Mono", monospace;
+      margin-bottom: 4px;
+    }
+    .spec-box strong { font-size: 15px; color: var(--fg); }
+
+    /* ==================== INSTALL STEPS ==================== */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--cobalt-soft);
+      border: 1px solid rgba(85, 120, 255, 0.35);
+      color: #93b0ff;
+      font-family: "Space Mono", monospace;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .step-card h3 { font-size: 18px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--muted); }
+
+    /* ==================== FOOTER ==================== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      margin-top: 20px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--fg); }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 960px) {
+      .hero-grid, .showcase-body { grid-template-columns: 1fr; }
+      .bento, .steps, .dl-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .phone-stage { min-height: 440px; margin-top: 10px; }
+      .phone-main { width: 215px; }
+      .phone-side { width: 165px; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .bento, .steps, .dl-specs { grid-template-columns: 1fr; }
+      .hero { padding-top: 34px; }
+      .phone-side { display: none; }
+      .phone-stage { min-height: 420px; }
+      .phone-main { width: 246px; }
+      .dl-card, .showcase-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-bg"></div>
+  <div class="stage-grid"></div>
+
+  <!-- NAVBAR -->
+  <div class="nav-wrap">
+    <nav class="navbar">
+      <a class="brand" href="#">
+        <span class="brand-icon"><img src="assets/icon.svg" alt="Live Stage" /></span>
+        <span class="brand-text">
+          <strong>Live Stage</strong>
+          <span>Android App</span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#capturas">Capturas</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#descargar">Descargar</a>
+        <a href="#instalar">Cómo instalar</a>
+        <a href="https://github.com/copperchain-labs/live-stage" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm js-apk-link" href="https://github.com/copperchain-labs/live-stage/releases/latest/download/Live-Stage.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar APK
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="version-pill">
+          <span class="version-dot"></span>
+          <span id="heroVerText">Live Stage v2.10.5 · Experimental (En desarrollo)</span>
+        </div>
+        <h1>Tu escenario completo, <em>en el bolsillo.</em></h1>
+        <p class="hero-sub">
+          Cancionero con más de 250 temas con letra y acordes, transposición instantánea, eventos y chats de banda en tiempo real, pads ambientales estéreo y control completo para pedaleras <strong>M-VAVE</strong> y <strong>Valeton GP-200</strong>.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg js-apk-link" href="https://github.com/copperchain-labs/live-stage/releases/latest/download/Live-Stage.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar para Android
+          </a>
+          <a class="btn btn-secondary btn-lg" href="https://github.com/copperchain-labs/live-stage" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.43-2.7 5.4-5.27 5.69.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            Ver en GitHub
+          </a>
+        </div>
+        <div class="trust-strip">
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            Android 7.0 o superior
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Actualizaciones desde la app
+          </span>
+          <span class="trust-item" id="heroSizeText">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            2,8 MB · Gratis y sin anuncios
+          </span>
+        </div>
+      </div>
+
+      <div class="phone-stage" aria-label="Capturas reales de Live Stage">
+        <div class="phone-glow"></div>
+        <div class="phone-frame phone-side phone-left">
+          <img class="phone-screen" src="assets/screen-mvave.jpg" alt="M-VAVE Studio en Live Stage" />
+        </div>
+        <div class="phone-frame phone-main">
+          <img class="phone-screen" src="assets/screen-song-viewer.jpg" alt="Visor de canciones con acordes en Live Stage" />
+        </div>
+        <div class="phone-frame phone-side phone-right">
+          <img class="phone-screen" src="assets/screen-pads.jpg" alt="Pads Ambientales en Live Stage" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE SCREEN GALLERY -->
+  <section id="capturas">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker">Capturas reales</span>
+        <h2>Pensada para tocar en vivo con una mano</h2>
+        <p>Interfaz oscura de alto contraste para escenario, controles táctiles amplios y cero distracciones.</p>
+      </div>
+
+      <div class="showcase-card">
+        <div class="tab-pills" role="tablist">
+          <button class="tab-pill active" data-shot="viewer" role="tab" aria-selected="true">Visor de Acordes</button>
+          <button class="tab-pill" data-shot="mvave" role="tab" aria-selected="false">M-VAVE Studio</button>
+          <button class="tab-pill" data-shot="songs" role="tab" aria-selected="false">250+ Canciones</button>
+          <button class="tab-pill" data-shot="pads" role="tab" aria-selected="false">Pads Ambientales</button>
+          <button class="tab-pill" data-shot="home" role="tab" aria-selected="false">Panel de Banda</button>
+        </div>
+
+        <div class="showcase-body">
+          <div class="phone-frame showcase-phone">
+            <img id="shotImg" class="phone-screen" src="assets/screen-song-viewer.jpg" alt="Captura de Live Stage" />
+          </div>
+          <div class="showcase-info">
+            <h3 id="shotTitle">Visor en Vivo con Acordes y Transposición</h3>
+            <p id="shotDesc">Leé letras y acordes a distancia con badges de color por sección, cambiá la tonalidad o la cejilla en un toque y seguí el tempo con auto-scroll desde el dock flotante.</p>
+            <ul class="check-list" id="shotList">
+              <li><span class="check-badge">✓</span> Transposición inmediata de tonalidad, sostenidos/bemoles y cejilla (capo).</li>
+              <li><span class="check-badge">✓</span> Auto-scroll suave y control de BPM integrados en pantalla.</li>
+              <li><span class="check-badge">✓</span> Editor de secciones, acordes y diagramas para guitarra, piano, bajo y ukelele.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE BENTO -->
+  <section id="funciones">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker">Todo en una sola app</span>
+        <h2>Un ecosistema completo para músicos, guitarristas y equipos</h2>
+        <p>Repertorio, banda, atmósferas y pedaleras reunidos en la misma interfaz, listos para ensayo o escenario.</p>
+      </div>
+
+      <div class="bento">
+        <article class="feat-card">
+          <div class="feat-ico rose">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <h3>Cancionero de 250+ Temas</h3>
+          <p>Biblioteca principal lista para usar sin internet, búsqueda rápida por título o letra, favoritas, etiquetas y creación de tus propias canciones.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico cyan">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </div>
+          <h3>M-VAVE Studio</h3>
+          <p>Cadena de efectos siempre accesible arriba, faders táctiles y perillas con bloqueo de 2 toques anti-accidentes, escenas y conexión Bluetooth, USB y Offline.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4M8 3v4"/><circle cx="8" cy="14" r="2"/><circle cx="16" cy="14" r="2"/></svg>
+          </div>
+          <h3>Valeton GP-200 Integrado</h3>
+          <p>Abrí tu cadena visual 3D de Valeton GP-200 directo desde Live Stage para ajustar presets y efectos entre canción y canción.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico cyan">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2l3-7 4 14 4-10 3 3h4"/></svg>
+          </div>
+          <h3>Pads Ambientales & Estudio</h3>
+          <p>6 atmósferas estéreo orgánicas con reverb tipo catedral en las 12 tonalidades y crossfade suave, junto a afinador, escalas, círculo de quintas y metrónomo.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico mint">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Bandas, Setlists y Chats</h3>
+          <p>Coordiná eventos con tu equipo, armá listas de canciones compartidas, chateá en grupos o mensajes directos y mantené todo sincronizado en la nube.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Lista Offline & Siempre al Día</h3>
+          <p>Funciona sin conexión arriba del escenario y te avisa dentro de la propia app cada vez que hay mejoras o canciones nuevas.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLEAN DOWNLOAD CARD -->
+  <section id="descargar">
+    <div class="container">
+      <div class="dl-card">
+        <div class="dl-top">
+          <div>
+            <span class="sec-kicker">Descarga directa oficial</span>
+            <h2 style="font-size: clamp(26px, 3.4vw, 38px); margin-bottom: 6px;">Live Stage para Android</h2>
+            <p style="color: var(--muted); font-size: 15px;">Siempre enlazado a la última versión oficial disponible.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            <a class="btn btn-primary btn-lg js-apk-link" href="https://github.com/copperchain-labs/live-stage/releases/latest/download/Live-Stage.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Descargar Live-Stage.apk
+            </a>
+            <a class="btn btn-secondary btn-lg" id="releasePageLink" href="https://github.com/copperchain-labs/live-stage/releases/latest" target="_blank" rel="noopener">
+              Novedades
+            </a>
+          </div>
+        </div>
+
+        <div class="dl-specs">
+          <div class="spec-box">
+            <span>Versión</span>
+            <strong id="specVersion">v2.10.5</strong>
+          </div>
+          <div class="spec-box">
+            <span>Tamaño</span>
+            <strong id="specSize">2,8 MB</strong>
+          </div>
+          <div class="spec-box">
+            <span>Sistema</span>
+            <strong>Android 7.0 o superior</strong>
+          </div>
+          <div class="spec-box">
+            <span>Cancionero</span>
+            <strong id="specPack">274 canciones incluidas</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL STEPS -->
+  <section id="instalar">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-kicker">Instalación rápida</span>
+        <h2>Cómo instalar en Android</h2>
+        <p>En menos de un minuto la tenés lista en tu teléfono.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Descargá el APK</h3>
+          <p>Tocá el botón <strong>Descargar Live-Stage.apk</strong> para bajar el instalador oficial.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Autorizá e instalá</h3>
+          <p>Abrí el archivo descargado; si Android te lo pide, habilitá <em>"Permitir desde esta fuente"</em> una sola vez y tocá <strong>Instalar</strong>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>¡Listo para tocar!</h3>
+          <p>Sincronizá las 250+ canciones en un toque. Las próximas actualizaciones llegan solas desde la app.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIMENTAL NOTICE & FEEDBACK -->
+  <section style="padding-top: 12px; padding-bottom: 42px;">
+    <div class="container">
+      <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.30); border-radius: var(--radius-lg); padding: 26px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
+        <div style="max-width: 680px;">
+          <span style="display:inline-block; font-family:'Space Mono', monospace; font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#fbbf24; margin-bottom:6px;">Proyecto experimental · En desarrollo</span>
+          <h3 style="font-size: 20px; margin-bottom: 6px;">¿Encontraste un error o tenés alguna sugerencia?</h3>
+          <p style="font-size: 14px; color: var(--muted);">Live Stage es un proyecto experimental en desarrollo activo y puede contener errores o cambios entre versiones. Tus reportes y comentarios ayudan muchísimo a mejorar la app.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a class="btn btn-secondary btn-sm" href="https://github.com/copperchain-labs/live-stage/issues/new/choose" target="_blank" rel="noopener">
+            Reportar bug o comentar
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="assets/icon.svg" alt="" width="24" height="24" style="border-radius:6px;" />
+        <span><strong style="color:var(--fg);">Live Stage</strong> · Live Stage Labs · Proyecto experimental en desarrollo</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/copperchain-labs/live-stage" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/copperchain-labs/live-stage/releases" target="_blank" rel="noopener">Versiones</a>
+        <a href="https://github.com/copperchain-labs/live-stage/issues/new/choose" target="_blank" rel="noopener">Reportar bug / Feedback</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const SHOTS = {
+        viewer: {
+          img: "assets/screen-song-viewer.jpg",
+          title: "Visor en Vivo con Acordes y Transposición",
+          desc: "Leé letras y acordes a distancia con badges de color por sección, cambiá la tonalidad o la cejilla en un toque y seguí el tempo con auto-scroll desde el dock flotante.",
+          items: [
+            "Transposición inmediata de tonalidad, sostenidos/bemoles y cejilla (capo).",
+            "Auto-scroll suave y control de BPM integrados en pantalla.",
+            "Editor de secciones, acordes y diagramas para guitarra, piano, bajo y ukelele."
+          ]
+        },
+        mvave: {
+          img: "assets/screen-mvave.jpg",
+          title: "M-VAVE Studio con Cadena Siempre Visible",
+          desc: "Editá tu Tank-G, Blackbox, Pocket Master o KPT Pro con una interfaz cómoda para los dedos, cadena siempre accesible arriba y bloqueo de 2 toques anti-accidentes.",
+          items: [
+            "Cadena siempre visible con módulos M-VAVE Stock o Stompbox 3D.",
+            "Faders táctiles amplios y perillas con protección de 2 toques en vivo.",
+            "Conexión por Bluetooth, USB y Modo Offline + escenas y personalización."
+          ]
+        },
+        songs: {
+          img: "assets/screen-songbook.jpg",
+          title: "Catálogo de 250+ Canciones Listas Offline",
+          desc: "Sincronizá la biblioteca principal en un toque y llevá todo tu repertorio sin depender de señal en el escenario.",
+          items: [
+            "Búsqueda rápida por título, artista o fragmento de letra.",
+            "Vista compacta, selección múltiple para armar eventos y favoritas.",
+            "Agregá, editá o compartí tus propios temas con tu equipo en segundos."
+          ]
+        },
+        pads: {
+          img: "assets/screen-pads.jpg",
+          title: "Pads Ambientales Estéreo con Crossfade Suave",
+          desc: "Llená los espacios entre canciones con atmósferas orgánicas de estudio en las 12 tonalidades.",
+          items: [
+            "6 atmósferas: Warm Analog, Shimmer Cathedral, Soft Choir, Sub Drone, Rhodes y Swell.",
+            "Control en vivo de volumen, brillo, shimmer/aire y tiempo de transición.",
+            "Se complementa con afinador, escalas interactivas, metrónomo y círculo de quintas."
+          ]
+        },
+        home: {
+          img: "assets/screen-home.jpg",
+          title: "Panel de Banda, Eventos y Chats",
+          desc: "Todo lo que necesita tu equipo en una portada clara: accesos rápidos a herramientas musicales, eventos próximos y chats sincronizados.",
+          items: [
+            "Gestión de equipos, roles y próximos eventos con setlists compartidos.",
+            "Chats grupales y mensajes directos en tiempo real.",
+            "Acceso directo a estudio de acordes, afinador, pads, M-VAVE y Valeton GP-200."
+          ]
+        }
+      };
+
+      const pills = document.querySelectorAll(".tab-pill");
+      const imgEl = document.getElementById("shotImg");
+      const titleEl = document.getElementById("shotTitle");
+      const descEl = document.getElementById("shotDesc");
+      const listEl = document.getElementById("shotList");
+
+      pills.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const data = SHOTS[btn.dataset.shot];
+          if (!data) return;
+          pills.forEach((b) => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          imgEl.src = data.img;
+          imgEl.alt = data.title;
+          titleEl.textContent = data.title;
+          descEl.textContent = data.desc;
+          listEl.innerHTML = data.items
+            .map((t) => `<li><span class="check-badge">✓</span> ${t}</li>`)
+            .join("");
+        });
+      });
+
+      const REPO = "copperchain-labs/live-stage";
+      (async () => {
+        try {
+          const [relRes, manRes] = await Promise.all([
+            fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: "no-store" }),
+            fetch(`https://raw.githubusercontent.com/${REPO}/main/ota-manifest.json`, { cache: "no-store" })
+          ]);
+          let verName = "2.10.3";
+          let packCount = 250;
+          if (manRes.ok) {
+            const man = await manRes.json();
+            if (man.apkVersionName) verName = man.apkVersionName;
+            if (man.worshipPackCount) packCount = man.worshipPackCount;
+          }
+          if (relRes.ok) {
+            const rel = await relRes.json();
+            const apkAsset = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+            if (apkAsset?.browser_download_url) {
+              document.querySelectorAll(".js-apk-link").forEach((a) => {
+                a.href = apkAsset.browser_download_url;
+              });
+              const mb = (apkAsset.size / (1024 * 1024)).toFixed(1).replace(".", ",");
+              const specSize = document.getElementById("specSize");
+              if (specSize) specSize.textContent = `${mb} MB`;
+              const heroSize = document.getElementById("heroSizeText");
+              if (heroSize && heroSize.lastChild) {
+                heroSize.lastChild.textContent = ` ${mb} MB · Gratis y sin anuncios`;
+              }
+            }
+            if (rel.html_url) {
+              const rLink = document.getElementById("releasePageLink");
+              if (rLink) rLink.href = rel.html_url;
+            }
+          }
+          const heroVer = document.getElementById("heroVerText");
+          if (heroVer) heroVer.textContent = `Live Stage v${verName} · Experimental (En desarrollo)`;
+          const specVer = document.getElementById("specVersion");
+          if (specVer) specVer.textContent = `v${verName}`;
+          const specPack = document.getElementById("specPack");
+          if (specPack) specPack.textContent = `${packCount}+ canciones incluidas`;
+        } catch {}
+      })();
+    })();
+  </script>
+</body>
+</html>
